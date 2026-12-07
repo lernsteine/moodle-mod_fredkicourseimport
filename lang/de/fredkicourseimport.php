@@ -214,3 +214,7 @@ $string['documenttype_forum'] = 'Forum';
 $string['documenttype_forumdiscussion'] = 'Forumsdiskussion';
 $string['privacy:metadata:fredki:forumposts'] = 'Titel und Eröffnungsbeiträge von Forumsdiskussionen für alle Teilnehmenden, wenn ein Forum ausgewählt ist. Namen der Verfasser/innen werden nicht übertragen.';
 $string['task_autosync'] = 'Automatische Aktualisierung der FredKI-Wissensbasen';
+$string['getfredki'] = 'Sie brauchen einen FredKI®-Server?';
+$string['getfredki_desc'] = 'FredKI® ist Open Source: Betreiben Sie es kostenlos selbst oder lassen Sie es von lernsteine.com für Sie hosten – mit KI-Modellen in Deutschland, Einrichtung und Support.';
+$string['getfredkihosted'] = 'FredKI®-Hosting durch lernsteine.com';
+$string['getfredkiselfhost'] = 'FredKI® selbst betreiben (GitHub)';
