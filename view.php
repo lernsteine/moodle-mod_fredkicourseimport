@@ -71,97 +71,16 @@ function fredkicourseimport_execute_sync(
     bool $persistselection = false,
     bool $reloadselection = false
 ): array {
-    global $DB;
-
-    // A second trainer must not clear the generated-file area or alter mappings
-    // while the first import is running. The lock spans import, upload and deletion.
-    $lockfactory = \core\lock\lock_config::get_lock_factory('mod_fredkicourseimport_sync');
-    $lock = $lockfactory->get_lock('activity:' . (int)$activity->id, 5, 3600);
-    if (!$lock) {
-        throw new moodle_exception('syncalreadyrunning', 'mod_fredkicourseimport');
-    }
-
-    try {
-        // Selection and synchronisation share the same lock. Without this,
-        // concurrent editors could overwrite the saved selection while an
-        // earlier upload is still in progress.
-        if ($reloadselection) {
-            $selection = \mod_fredkicourseimport\local\selection_manager::resolve(
-                $course,
-                (int)$cm->id,
-                (int)$activity->id
-            );
-            $selectedcmids = $selection['selectedcmids'];
-            $includesectiontexts = $selection['includesectiontexts'];
-            $contentmodes = $selection['contentmodes'];
-        } else if ($persistselection) {
-            \mod_fredkicourseimport\local\selection_manager::save(
-                $course,
-                (int)$cm->id,
-                (int)$activity->id,
-                $selectedcmids,
-                $includesectiontexts,
-                $contentmodes
-            );
-        }
-
-        // Fresh authentication before a write operation prevents a seemingly valid
-        // locally cached token from failing after a FredKI restart or key rotation.
-        // Existing legacy tokens (without renewable credentials) remain usable
-        // until expiry; their owners can reauthorise without recreating mappings.
-        $auth = $DB->get_record('fredkicourseimport_auth', [
-            'activityid' => $activity->id,
-            'userid' => (int)$activity->authorizedbyuserid,
-        ]);
-        if (
-            $auth && !empty($auth->passwordcipher) &&
-                !\mod_fredkicourseimport\local\token_manager::renew(
-                    (int)$activity->id,
-                    (int)$activity->authorizedbyuserid
-                )
-        ) {
-            throw new moodle_exception('renewalfailed', 'mod_fredkicourseimport');
-        }
-
-        // Result counters describe only this synchronization run.
-        $DB->set_field('fredkicourseimport_map', 'lastresult', null, ['activityid' => $activity->id]);
-
-        $importer = new \mod_fredkicourseimport\local\course_content_importer();
-        $counts = $importer->import_course_content(
-            $course,
-            $cm,
-            $activity,
-            $selectedcmids,
-            $includesectiontexts,
-            $contentmodes
-        );
-
-        // Changed Moodle metadata (including custom-field tags) is detected by
-        // file_sync_helper via its metadata fingerprint. Only genuinely changed
-        // source activities are therefore queued for FredKI.
-
-        $pending = $DB->get_records(
-            'fredkicourseimport_map',
-            ['activityid' => $activity->id, 'status' => 'pending'],
-            'timecreated ASC'
-        );
-        foreach ($pending as $record) {
-            \mod_fredkicourseimport\local\manual_sync_service::sync_record($activity, $record);
-        }
-
-        $deleted = $DB->get_records(
-            'fredkicourseimport_map',
-            ['activityid' => $activity->id, 'status' => 'deleted'],
-            'timemodified ASC'
-        );
-        foreach ($deleted as $record) {
-            \mod_fredkicourseimport\local\manual_sync_service::delete_record($activity, $record);
-        }
-
-        return $counts;
-    } finally {
-        $lock->release();
-    }
+    return \mod_fredkicourseimport\local\sync_runner::run(
+        $course,
+        $cm,
+        $activity,
+        $selectedcmids,
+        $includesectiontexts,
+        $contentmodes,
+        $persistselection,
+        $reloadselection
+    );
 }
 
 if ($importall || $refreshcurrent) {
@@ -370,6 +289,7 @@ function fredkicourseimport_render_activity_selection(
             }
             $importablemodules = [
                 'resource', 'folder', 'url', 'glossary', 'page', 'label', 'book', 'lesson', 'h5pactivity', 'scorm',
+                'forum',
             ];
             if (!in_array($sourcecm->modname, $importablemodules, true)) {
                 continue;
@@ -562,6 +482,21 @@ if (has_capability('mod/fredkicourseimport:sync', $context)) {
         s($activity->authorizedbyuserid ? fullname(core_user::get_user($activity->authorizedbyuserid)) : '-') . '</span>',
         'fredki-summary-inline'
     );
+    if (!empty($activity->autosync)) {
+        $intervals = [1 => 'autosynchourly', 6 => 'autosyncsixhours', 24 => 'autosyncdaily'];
+        $interval = get_string($intervals[(int)$activity->autosync] ?? 'autosynchourly', 'mod_fredkicourseimport');
+        $last = empty($activity->autosynclast)
+            ? get_string('autosyncnever', 'mod_fredkicourseimport')
+            : userdate((int)$activity->autosynclast, get_string('strftimedatetimeshort', 'langconfig'));
+        $statusline = get_string('autosyncinfo', 'mod_fredkicourseimport', (object)[
+            'interval' => $interval,
+            'last' => $last,
+        ]);
+        if (!empty($activity->autosyncstatus)) {
+            $statusline .= ' – ' . $activity->autosyncstatus;
+        }
+        echo html_writer::div(s($statusline), 'fredki-summary-inline fredki-autosync-status');
+    }
     echo html_writer::end_div();
 }
 

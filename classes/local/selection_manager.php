@@ -33,7 +33,7 @@ class selection_manager {
     /** @var string[] Module names whose content can be imported. */
     private const SUPPORTED_MODNAMES = [
         'resource', 'folder', 'url', 'glossary', 'page', 'label', 'book',
-        'lesson', 'h5pactivity', 'scorm',
+        'lesson', 'h5pactivity', 'scorm', 'forum',
     ];
 
     /**

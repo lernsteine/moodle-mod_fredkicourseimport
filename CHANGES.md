@@ -1,3 +1,15 @@
+# 1.8.0 (2026-12-07) – Foren und automatische Aktualisierung
+
+- **Foren:** Foren lassen sich jetzt auswählen.
+  - „Referenz“: ein Dokument mit der Forumsbeschreibung und den Titeln aller Diskussionen, jeweils mit Direktlink.
+  - „Vollständig“: zusätzlich ein Dokument pro Diskussion mit Titel und Eröffnungsbeitrag („Forumsdiskussion: …“).
+  - Übertragen werden nur Diskussionen für alle Teilnehmenden (keine Gruppen-Diskussionen, keine Diskussionen außerhalb ihres Anzeigezeitraums). Namen der Verfasser/innen werden nie übertragen. Gelöschte Diskussionen werden beim nächsten Abgleich aus FredKI® entfernt.
+- **Automatische Aktualisierung:** In den Einstellungen der Aktivität wählbar: aus, stündlich, alle 6 Stunden, täglich. Eine geplante Moodle-Aufgabe führt dann „nur Änderungen aktualisieren“ mit der gespeicherten Auswahl aus. Zeitpunkt und Ergebnis der letzten automatischen Aktualisierung stehen auf der Seite der Aktivität. Für den Dauerbetrieb „FredKI-Anmeldung merken“ verwenden.
+- **Datenschutz:** Privacy-API um die Übertragung von Forumsdiskussionen ergänzt.
+- **Intern:** Synchronisation in `local\sync_runner` ausgelagert (gemeinsam für Aktivitätsseite und geplante Aufgabe).
+
+---
+
 # 1.7.9 (2026-11-24) – Hinweis auf FredKI®-Hosting
 
 - The settings show where to get a FredKI® server: hosted by lernsteine.com or self-hosted from GitHub.

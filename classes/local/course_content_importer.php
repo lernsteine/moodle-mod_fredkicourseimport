@@ -45,6 +45,7 @@ class course_content_importer {
         'lesson',
         'h5pactivity',
         'scorm',
+        'forum',
     ];
 
     /**
@@ -74,7 +75,7 @@ class course_content_importer {
         $counters = [
             'files' => 0, 'sectiontexts' => 0, 'activitytexts' => 0, 'urls' => 0,
             'glossaries' => 0, 'pages' => 0, 'labels' => 0, 'books' => 0,
-            'lessons' => 0, 'h5p' => 0, 'scorm' => 0,
+            'lessons' => 0, 'h5p' => 0, 'scorm' => 0, 'forums' => 0,
         ];
 
         $selectedmap = $selectedcmids === null ? null : array_flip(array_map('intval', $selectedcmids));
@@ -104,6 +105,9 @@ class course_content_importer {
                 case 'resource':
                 case 'folder':
                     $counters['files'] += $this->add_file_exports($context->id, $course, $sourcecm, $summary, $includecontent);
+                    break;
+                case 'forum':
+                    $counters['forums'] += $this->add_forum_exports($course, $sourcecm, $record, $summary, $includecontent);
                     break;
                 case 'glossary':
                     $counters['glossaries'] += $includecontent
@@ -472,6 +476,79 @@ class course_content_importer {
     }
 
     /**
+     * Add forum exports.
+     *
+     * Reference: one document with the forum description and the titles of all discussions,
+     * each with its direct link. Complete: additionally one document per discussion with its
+     * title and opening post. Only discussions for all participants are used, and author
+     * names are never transferred.
+     *
+     * @param \stdClass $course The course record.
+     * @param \cm_info $sourcecm The forum course module.
+     * @param ?\stdClass $forum The forum record.
+     * @param string $summary The forum description.
+     * @param bool $includecontent Whether to export each discussion with its opening post.
+     * @return int Number of discussions exported.
+     */
+    protected function add_forum_exports(
+        \stdClass $course,
+        \cm_info $sourcecm,
+        ?\stdClass $forum,
+        string $summary,
+        bool $includecontent
+    ): int {
+        if (!$forum) {
+            $this->add_single_metadata_export($course, $sourcecm, $summary, 'forums');
+            return 0;
+        }
+        $discussions = forum_discussion_helper::get_discussions((int)$forum->id);
+
+        // Overview: description plus the list of discussion titles, so the chatbot can find
+        // and link every discussion even in reference mode.
+        $lines = [];
+        foreach ($discussions as $discussion) {
+            $subject = trim(format_string((string)$discussion->subject, true, ['context' => $sourcecm->context]));
+            $lines[] = '- ' . $subject . ' – ' . forum_discussion_helper::direct_url((int)$discussion->id);
+        }
+        $overview = $lines ? "Diskussionen:\n" . implode("\n", $lines) : '';
+        $url = $this->get_activity_url($course, $sourcecm);
+        $document = $this->render_document($course, $sourcecm, [
+            'summary' => $summary,
+            'activityurl' => $url,
+            'content' => $overview,
+        ]);
+        $title = trim((string)$sourcecm->name) ?: $sourcecm->modname;
+        $this->add_text_file('/forums/', $this->build_safe_filename(
+            'cm' . $sourcecm->id . '-forum-' . $title . '.html'
+        ), $document);
+
+        if (!$includecontent) {
+            return count($discussions);
+        }
+        $forumurl = $url;
+        foreach ($discussions as $discussion) {
+            $subject = trim(format_string((string)$discussion->subject, true, ['context' => $sourcecm->context]));
+            $message = $this->content_to_plain_text(
+                (string)($discussion->message ?? ''),
+                (int)($discussion->messageformat ?? FORMAT_HTML),
+                $sourcecm
+            );
+            $document = $this->render_document($course, $sourcecm, [
+                'title' => $subject !== '' ? $subject : format_string($sourcecm->name),
+                'activityurl' => forum_discussion_helper::direct_url((int)$discussion->id),
+                'forumurl' => $forumurl,
+                'content' => $message,
+            ]);
+            $this->add_text_file(
+                forum_discussion_helper::FILEPATH,
+                forum_discussion_helper::export_filename((int)$sourcecm->id, (int)$discussion->id),
+                $document
+            );
+        }
+        return count($discussions);
+    }
+
+    /**
      * Add book exports.
      *
      * @param \stdClass $course The course record.
@@ -594,6 +671,10 @@ class course_content_importer {
             $rows[] = '<p><strong>Glossar:</strong> ' . s(format_string($sourcecm->name)) . '</p>';
             $rows[] = $this->render_html_link_row('Direktlink zum Glossareintrag', $activityurl);
             $rows[] = $this->render_html_link_row('Glossarübersicht', (string)$data['glossaryurl']);
+        } else if (!empty($data['forumurl'])) {
+            $rows[] = '<p><strong>Forum:</strong> ' . s(format_string($sourcecm->name)) . '</p>';
+            $rows[] = $this->render_html_link_row('Direktlink zur Diskussion', $activityurl);
+            $rows[] = $this->render_html_link_row('Forumsübersicht', (string)$data['forumurl']);
         } else {
             $rows[] = $this->render_html_link_row('Aktivitätslink', $activityurl);
         }
@@ -628,6 +709,7 @@ class course_content_importer {
             'scorm' => 'SCORM (scorm)',
             'h5pactivity' => 'H5P (h5pactivity)',
             'url' => 'URL (url)',
+            'forum' => 'Forum (forum)',
         ];
         return $labels[$modname] ?? ucfirst($modname) . ' (' . $modname . ')';
     }

@@ -19,6 +19,9 @@
         <FIELD NAME="fredkichaturl" TYPE="text" NOTNULL="false"/>
         <FIELD NAME="agentcoursevisible" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="syncenabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1"/>
+        <FIELD NAME="autosync" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" COMMENT="Automatic update interval in hours, 0 = off"/>
+        <FIELD NAME="autosynclast" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Time of the last automatic update attempt"/>
+        <FIELD NAME="autosyncstatus" TYPE="char" LENGTH="255" NOTNULL="false" COMMENT="Result of the last automatic update"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
       </FIELDS>

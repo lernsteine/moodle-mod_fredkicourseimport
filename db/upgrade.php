@@ -502,5 +502,21 @@ function xmldb_fredkicourseimport_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026102401, 'fredkicourseimport');
     }
 
+    if ($oldversion < 2026120700) {
+        // Automatic update interval and the result of the last automatic update.
+        $table = new xmldb_table('fredkicourseimport');
+        $fields = [
+            new xmldb_field('autosync', XMLDB_TYPE_INTEGER, '4', null, XMLDB_NOTNULL, null, '0', 'syncenabled'),
+            new xmldb_field('autosynclast', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'autosync'),
+            new xmldb_field('autosyncstatus', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'autosynclast'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_mod_savepoint(true, 2026120700, 'fredkicourseimport');
+    }
+
     return true;
 }

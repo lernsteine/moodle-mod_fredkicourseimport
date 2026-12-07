@@ -66,6 +66,7 @@ final class provider implements core_userlist_provider, metadata_provider, reque
             'username' => 'privacy:metadata:fredki:username',
             'password' => 'privacy:metadata:fredki:password',
             'coursecontent' => 'privacy:metadata:fredki:coursecontent',
+            'forumposts' => 'privacy:metadata:fredki:forumposts',
             'browserdata' => 'privacy:metadata:fredki:browserdata',
         ], 'privacy:metadata:fredki');
         return $collection;

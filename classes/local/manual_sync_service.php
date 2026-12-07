@@ -209,6 +209,23 @@ class manual_sync_service {
                         $metadata['glossaryentry'] = true;
                     }
                 }
+                // A complete forum exports one file per discussion: the discussion title is the
+                // document name, and the link points to that discussion.
+                $forumdiscussion = forum_discussion_helper::parse_export_filename($file->get_filepath(), $file->get_filename());
+                if ($forumdiscussion !== null && $sourcecm->modname === 'forum' && (int)$sourcecm->id === $forumdiscussion['cmid']) {
+                    $discussion = $DB->get_record('forum_discussions', [
+                        'id' => $forumdiscussion['discussionid'],
+                        'forum' => (int)$sourcecm->instance,
+                    ], 'id, name', IGNORE_MISSING);
+                    if ($discussion) {
+                        $subject = trim((string)$discussion->name);
+                        $metadata['title'] = $subject;
+                        $metadata['typeprefix'] = self::get_localized_string('documenttype_forumdiscussion', $course);
+                        $metadata['activitylink'] = forum_discussion_helper::direct_url((int)$discussion->id);
+                        // Like glossary entries, discussions never repeat the forum description.
+                        $metadata['glossaryentry'] = true;
+                    }
+                }
                 $modrecord = $DB->get_record($sourcecm->modname, ['id' => $sourcecm->instance], '*', IGNORE_MISSING);
                 // Glossary entries never repeat the glossary description (see course_content_importer).
                 if ($modrecord && property_exists($modrecord, 'intro') && empty($metadata['glossaryentry'])) {
@@ -370,6 +387,7 @@ class manual_sync_service {
             'lesson' => 'documenttype_lesson',
             'h5pactivity' => 'documenttype_h5p',
             'scorm' => 'documenttype_scorm',
+            'forum' => 'documenttype_forum',
         ];
         if (isset($map[$modname])) {
             return self::get_localized_string($map[$modname], $course);
@@ -474,6 +492,12 @@ class manual_sync_service {
             );
 
             return $url->out(false);
+        }
+
+        // Forum discussion exports link directly to the discussion.
+        $forumdiscussion = forum_discussion_helper::parse_export_filename($filepath, $filename);
+        if ($forumdiscussion !== null) {
+            return forum_discussion_helper::direct_url($forumdiscussion['discussionid']);
         }
 
         // Glossary entry exports carry the original entry id in the generated filename.

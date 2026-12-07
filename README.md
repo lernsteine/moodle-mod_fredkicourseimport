@@ -28,6 +28,11 @@ course material.
   is transferred once as a separate overview document.
 - Content hidden from participants is transferred only if the trainer ticks it; such
   ticks are kept for all later syncs. By default only visible content is selected.
+- Forums: in reference mode one document lists all discussion titles with direct links;
+  in complete mode every discussion also becomes its own document with its opening post.
+  Only discussions for all participants are used; author names are never transferred.
+- Automatic update (off, hourly, every 6 hours, daily): a scheduled task runs
+  "Update changes" with the saved selection. Use "Remember FredKI login" for long-term use.
 - "Update changes" action that only transfers new, changed or deleted content.
 - Moodle section hierarchy (including subsections) and custom fields are added as
   searchable metadata and FredKI tags.

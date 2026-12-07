@@ -339,6 +339,7 @@ function fredkicourseimport_add_instance($data, $mform = null) {
     $data->timecreated = time();
     $data->timemodified = time();
     $data->syncenabled = empty($data->syncenabled) ? 0 : 1;
+    $data->autosync = in_array((int)($data->autosync ?? 0), [0, 1, 6, 24], true) ? (int)($data->autosync ?? 0) : 0;
     $data->knowledgebasename = fredkicourseimport_resolve_knowledge_base_name($data);
     $data->fredkiembedcode = fredkicourseimport_resolve_agent_embed_code($data);
     $data->agentcoursevisible = empty($data->agentcoursevisible) ? 0 : 1;
@@ -415,6 +416,7 @@ function fredkicourseimport_update_instance($data, $mform = null) {
 
     $data->timemodified = time();
     $data->syncenabled = empty($data->syncenabled) ? 0 : 1;
+    $data->autosync = in_array((int)($data->autosync ?? 0), [0, 1, 6, 24], true) ? (int)($data->autosync ?? 0) : 0;
     $data->knowledgebasename = fredkicourseimport_resolve_knowledge_base_name($data);
     $data->fredkiembedcode = fredkicourseimport_resolve_agent_embed_code($data);
     $data->agentcoursevisible = empty($data->agentcoursevisible) ? 0 : 1;

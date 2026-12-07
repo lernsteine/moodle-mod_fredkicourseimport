@@ -308,6 +308,17 @@ class mod_fredkicourseimport_mod_form extends moodleform_mod {
         $mform->addElement('hidden', 'agentcoursevisible', 0);
         $mform->setType('agentcoursevisible', PARAM_BOOL);
 
+        $mform->addElement('header', 'autosyncheader', get_string('autosyncheader', 'mod_fredkicourseimport'));
+        $mform->addElement('select', 'autosync', get_string('autosync', 'mod_fredkicourseimport'), [
+            0 => get_string('autosyncoff', 'mod_fredkicourseimport'),
+            1 => get_string('autosynchourly', 'mod_fredkicourseimport'),
+            6 => get_string('autosyncsixhours', 'mod_fredkicourseimport'),
+            24 => get_string('autosyncdaily', 'mod_fredkicourseimport'),
+        ]);
+        $mform->setType('autosync', PARAM_INT);
+        $mform->setDefault('autosync', 0);
+        $mform->addHelpButton('autosync', 'autosync', 'mod_fredkicourseimport');
+
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
     }
