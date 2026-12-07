@@ -148,6 +148,5 @@ final class sync_runner {
         } finally {
             $lock->release();
         }
-
     }
 }
