@@ -34,6 +34,9 @@ course material.
 - Automatic update (off, hourly, every 6 hours, daily): a scheduled task runs
   "Update changes" with the saved selection. Use "Remember FredKI login" for long-term use.
 - "Update changes" action that only transfers new, changed or deleted content.
+- Deleting the activity or its course also removes its content from FredKI (a notice says so
+  before deleting): only the documents this activity transferred are deleted; a knowledge base
+  that is empty afterwards and not used by any other activity is deleted completely.
 - Moodle section hierarchy (including subsections) and custom fields are added as
   searchable metadata and FredKI tags.
 

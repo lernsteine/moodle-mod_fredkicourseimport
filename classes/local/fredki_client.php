@@ -53,6 +53,9 @@ class fredki_client {
     /** @var string|null Cached access token. */
     protected $token = null;
 
+    /** @var int HTTP status code of the last request. */
+    protected $lasthttpcode = 0;
+
     /**
      * Constructor.
      *
@@ -807,6 +810,7 @@ class fredki_client {
         ]);
         $info = $curl->get_info();
         $httpcode = (int)($info['http_code'] ?? 0);
+        $this->lasthttpcode = $httpcode;
         if ($curl->get_errno() || $httpcode < 200 || $httpcode >= 300) {
             throw new \moodle_exception('externalapierror', 'mod_fredkicourseimport');
         }
@@ -819,6 +823,66 @@ class fredki_client {
         }
         $response = json_decode($trimmed, true);
         return is_array($response) ? $response : [];
+    }
+
+    /**
+     * HTTP status code of the last request (0 = no answer).
+     *
+     * @return int
+     */
+    public function get_last_http_code(): int {
+        return $this->lasthttpcode;
+    }
+
+    /**
+     * List the ids of all documents of a knowledge base.
+     *
+     * Returns null if the answer cannot be read reliably, so callers never
+     * conclude from an unreadable answer that a knowledge base is empty.
+     *
+     * @param string $knowledgeid The knowledge base id.
+     * @return string[]|null Document ids, or null if the answer is not a readable list.
+     */
+    public function list_document_ids(string $knowledgeid): ?array {
+        $this->login();
+        $url = $this->baseurl . '/admin/api/workspace/' . rawurlencode($this->workspace)
+            . '/knowledge/' . rawurlencode($knowledgeid) . '/document';
+        $response = $this->request_json('GET', $url, null, true);
+        if (!array_key_exists('data', $response) || !is_array($response['data'])) {
+            return null;
+        }
+        $items = $response['data'];
+        // A paged answer is not the complete list.
+        if (isset($items['records']) || isset($items['total'])) {
+            return null;
+        }
+        $ids = [];
+        foreach ($items as $item) {
+            if (!is_array($item) || empty($item['id'])) {
+                return null;
+            }
+            $ids[] = (string)$item['id'];
+        }
+        return $ids;
+    }
+
+    /**
+     * Delete a whole knowledge base.
+     *
+     * @param string $knowledgeid The knowledge base id.
+     */
+    public function delete_knowledge_base(string $knowledgeid): void {
+        $this->login();
+        $url = $this->baseurl . '/admin/api/workspace/' . rawurlencode($this->workspace)
+            . '/knowledge/' . rawurlencode($knowledgeid);
+        try {
+            $this->request_json('DELETE', $url, null, true);
+        } catch (\moodle_exception $e) {
+            // An empty answer (204) also means success.
+            if ($e->errorcode !== 'externalapiinvalidresponse' || $this->lasthttpcode >= 300) {
+                throw $e;
+            }
+        }
     }
 
     /**
@@ -866,6 +930,7 @@ class fredki_client {
         }
         $info = $curl->get_info();
         $httpcode = (int)($info['http_code'] ?? 0);
+        $this->lasthttpcode = $httpcode;
         if ($curl->get_errno() || $httpcode >= 400) {
             throw new \moodle_exception('externalapierror', 'mod_fredkicourseimport');
         }

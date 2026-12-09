@@ -44,6 +44,7 @@ $table->head = [
     get_string('cleanupworkspace', 'mod_fredkicourseimport'),
     get_string('cleanupknowledgeid', 'mod_fredkicourseimport'),
     get_string('cleanupdocumentid', 'mod_fredkicourseimport'),
+    get_string('cleanupstatus', 'mod_fredkicourseimport'),
     get_string('cleanupregistered', 'mod_fredkicourseimport'),
 ];
 foreach ($records as $record) {
@@ -52,6 +53,10 @@ foreach ($records as $record) {
         s($record->workspace),
         s($record->knowledgeid),
         s($record->documentid),
+        get_string(
+            ($record->status ?? '') === 'pending' ? 'cleanupstatus_pending' : 'cleanupstatus_manual',
+            'mod_fredkicourseimport'
+        ),
         userdate($record->timecreated),
     ];
 }

@@ -111,6 +111,7 @@
         <FIELD NAME="knowledgeid" TYPE="char" LENGTH="64" NOTNULL="true"/>
         <FIELD NAME="workspace" TYPE="char" LENGTH="64" NOTNULL="true" DEFAULT="default"/>
         <FIELD NAME="documentid" TYPE="char" LENGTH="64" NOTNULL="true"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="manual" COMMENT="pending = removed automatically, manual = to be checked in FredKI"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
       </FIELDS>
       <KEYS>
@@ -118,6 +119,7 @@
       </KEYS>
       <INDEXES>
         <INDEX NAME="course_ix" UNIQUE="false" FIELDS="courseid"/>
+        <INDEX NAME="activitystatus_ix" UNIQUE="false" FIELDS="activityid, status"/>
       </INDEXES>
     </TABLE>
   </TABLES>

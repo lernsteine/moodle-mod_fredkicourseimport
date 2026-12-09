@@ -1,3 +1,14 @@
+# 1.9.0 (2026-12-09) – Wissen beim Löschen aus FredKI® entfernen
+
+- **Hinweis vor dem Löschen:** Auf der Seite „Kurs löschen“ und im Dialog „Aktivität löschen“ (auch bei Mehrfachauswahl) steht jetzt: Das Wissen wird auch aus FredKI® entfernt, der Chatbot kann diese Inhalte danach nicht mehr verwenden.
+- **Aufräumen in FredKI®:** Wird eine FredKI®-Kursdaten-Aktivität oder ihr ganzer Kurs gelöscht, entfernt eine Moodle-Hintergrundaufgabe die Dokumente, die diese Aktivität übertragen hat, aus der Wissensbasis.
+  - Dokumente aus anderen Quellen (z. B. anderen Kursen) bleiben erhalten.
+  - Ist die Wissensbasis danach leer und mit keiner anderen Aktivität mehr verbunden, wird sie in FredKI® vollständig gelöscht. Der Agent bleibt erhalten.
+  - Dafür wird die gespeicherte FredKI®-Anmeldung verwendet und erst nach dem Aufräumen gelöscht. Ist FredKI® nicht erreichbar, versucht Moodle es später erneut.
+  - Ohne gespeicherte Anmeldung bleiben die Einträge im Bereinigungsregister (Website-Administration) mit „Bitte in FredKI prüfen“.
+
+---
+
 # 1.8.0 (2026-12-07) – Foren und automatische Aktualisierung
 
 - **Foren:** Foren lassen sich jetzt auswählen.

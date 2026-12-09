@@ -473,26 +473,10 @@ function fredkicourseimport_delete_instance($id) {
         $fs->delete_area_files($context->id, 'mod_fredkicourseimport', 'generated_files', 0);
     }
 
-    // Preserve remote IDs before deleting the mappings and user-scoped token.
-    // A Moodle activity deletion does not establish that FredKI deleted its documents.
-    // This register stores no password, bearer token, or account credentials.
-    $remotemaps = $DB->get_records_select(
-        'fredkicourseimport_map',
-        'activityid = :activityid AND fredki_document_id IS NOT NULL AND fredki_document_id <> :emptyid',
-        ['activityid' => $activity->id, 'emptyid' => '']
-    );
-    foreach ($remotemaps as $mapping) {
-        $DB->insert_record('fredkicourseimport_cleanup', (object)[
-            'courseid' => (int)$activity->course,
-            'activityid' => (int)$activity->id,
-            'knowledgeid' => (string)$activity->knowledgeid,
-            'workspace' => (string)$activity->workspace,
-            'documentid' => (string)$mapping->fredki_document_id,
-            'timecreated' => time(),
-        ]);
-    }
-
-    \mod_fredkicourseimport\local\token_manager::delete_activity((int)$activity->id);
+    // Record the FredKI documents of this activity and queue their removal from FredKI
+    // (documents from other sources stay; an empty knowledge base no other activity uses is deleted).
+    // Only the FredKI login needed for this is kept until the removal has finished.
+    \mod_fredkicourseimport\local\remote_cleanup::register($activity);
     $DB->delete_records('fredkicourseimport_map', ['activityid' => $activity->id]);
     $DB->delete_records('fredkicourseimport_selection', ['activityid' => $activity->id]);
     $DB->delete_records('fredkicourseimport', ['id' => $activity->id]);

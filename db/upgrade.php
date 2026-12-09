@@ -518,5 +518,19 @@ function xmldb_fredkicourseimport_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026120700, 'fredkicourseimport');
     }
 
+    if ($oldversion < 2026120900) {
+        // Cleanup register: automatic removal from FredKI. Existing entries stay for a manual check.
+        $table = new xmldb_table('fredkicourseimport_cleanup');
+        $field = new xmldb_field('status', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'manual', 'documentid');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $index = new xmldb_index('activitystatus_ix', XMLDB_INDEX_NOTUNIQUE, ['activityid', 'status']);
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+        upgrade_mod_savepoint(true, 2026120900, 'fredkicourseimport');
+    }
+
     return true;
 }
