@@ -1,3 +1,7 @@
+# 1.9.1 (2026-12-09) – Hinweis beim Löschen sichtbar
+
+- Der Hinweis „Wenn Sie diesen Kurs löschen, wird das Wissen auch aus FredKI® entfernt …“ steht jetzt im Bestätigungsfeld der Seite „Kurs löschen“ (vorher wurde er von der Kopfleiste verdeckt). Ebenso auf der älteren Seite „Aktivität löschen“.
+
 # 1.9.0 (2026-12-09) – Wissen beim Löschen aus FredKI® entfernen
 
 - **Hinweis vor dem Löschen:** Auf der Seite „Kurs löschen“ und im Dialog „Aktivität löschen“ (auch bei Mehrfachauswahl) steht jetzt: Das Wissen wird auch aus FredKI® entfernt, der Chatbot kann diese Inhalte danach nicht mehr verwenden.

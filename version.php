@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_fredkicourseimport';
-$plugin->version = 2026120900;
+$plugin->version = 2026120901;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '1.9.0';
+$plugin->release = '1.9.1';

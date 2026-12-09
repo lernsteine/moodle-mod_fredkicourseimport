@@ -106,3 +106,27 @@ export const init = (notices, bulknotice) => {
         addToDialogue(many ? bulknotice : notices[ids[0]], before);
     }, true);
 };
+
+/**
+ * Adds the notice to the confirmation box of a page ("Delete course", old "Delete activity" page).
+ *
+ * @param {string} html the notice
+ */
+export const confirmpage = (html) => {
+    if (document.querySelector('.' + NOTICECLASS)) {
+        return;
+    }
+    const notice = document.createElement('div');
+    notice.className = 'alert alert-warning mt-3 mb-0 ' + NOTICECLASS;
+    notice.innerHTML = html;
+    const body = document.querySelector('#notice .modal-body') || document.querySelector('#region-main');
+    if (!body) {
+        return;
+    }
+    if (body.classList.contains('modal-body')) {
+        body.appendChild(notice);
+    } else {
+        notice.classList.replace('mt-3', 'mb-3');
+        body.prepend(notice);
+    }
+};

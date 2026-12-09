@@ -55,7 +55,7 @@ class hook_callbacks {
                 $names = self::knowledge_base_names(optional_param('id', 0, PARAM_INT));
                 if ($names) {
                     $text = get_string('deletenoticecourse', 'mod_fredkicourseimport', implode(', ', $names));
-                    $hook->add_html(self::notification($text));
+                    self::confirm_page_notice($text);
                 }
                 return;
             }
@@ -65,9 +65,9 @@ class hook_callbacks {
                     $cm = get_coursemodule_from_id('fredkicourseimport', $cmid, 0, false, IGNORE_MISSING);
                     $names = $cm ? self::knowledge_base_names((int)$cm->course, (int)$cm->instance) : [];
                     if ($names) {
-                        $hook->add_html(self::notification(
+                        self::confirm_page_notice(
                             get_string('deletenoticeactivity', 'mod_fredkicourseimport', implode(', ', $names))
-                        ));
+                        );
                     }
                 }
                 return;
@@ -135,13 +135,13 @@ class hook_callbacks {
     }
 
     /**
-     * Warning box.
+     * Puts the notice into the confirmation box of the page (HTML at the top of the body
+     * would be hidden behind the fixed navigation bar).
      *
      * @param string $text
-     * @return string HTML
      */
-    protected static function notification(string $text): string {
-        global $OUTPUT;
-        return $OUTPUT->notification(self::html($text), \core\output\notification::NOTIFY_WARNING, false);
+    protected static function confirm_page_notice(string $text): void {
+        global $PAGE;
+        $PAGE->requires->js_call_amd('mod_fredkicourseimport/deletenotice', 'confirmpage', [self::html($text)]);
     }
 }
