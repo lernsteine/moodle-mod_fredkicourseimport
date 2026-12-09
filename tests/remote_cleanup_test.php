@@ -216,6 +216,7 @@ final class remote_cleanup_test extends \advanced_testcase {
         $moduleid = $DB->get_field('modules', 'id', ['name' => 'fredkicourseimport']);
         $DB->set_field('course_modules', 'module', $moduleid, ['id' => $cm->cmid]);
         $DB->set_field('course_modules', 'instance', $activity->id, ['id' => $cm->cmid]);
+        $DB->delete_records('label', ['id' => $cm->id]);
         rebuild_course_cache($course->id, true);
 
         $this->assertEquals(['Knowledge kb-4'], hook_callbacks::knowledge_base_names((int)$course->id));
